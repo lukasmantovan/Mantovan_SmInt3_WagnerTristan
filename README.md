@@ -12,6 +12,10 @@ Repositorium enthält diverse Daten und interaktive Skripten für den Aufsatz
 
 
 
+**Aenderungsrate_Uebersicht** ist ein .csv zum Vergleich der Änderrungsraten der Aufnahmen zueinander
+
+
+
 **Korpus\_Statistik** ist ein .html-Skript zur Visualisierung des Korpus
 
 &emsp;&emsp;benötigt das .csv **Korpus\_stats**
