@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dirigenten – Interpretationslinien (Interaktives Netzwerk)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --yellow: #ffcc00;
+    --yellow-bg: #fef9c3;
+    --blue: #2563eb;
+    --blue-bg: #dbeafe;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+  .title-block h1 {
+    font-size: 16px;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .title-block p {
+    font-size: 12px;
+    margin: 2px 0 0;
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-group {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .btn {
+    border: none;
+    background: transparent;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #334155;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.7); }
+  .btn.active {
+    background: #ffffff;
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    font-weight: 600;
+  }
+  .btn-action {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    color: #334155;
+    font-weight: 500;
+  }
+  .btn-action:hover { background: #f1f5f9; }
+  .search-box {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    width: 210px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  aside {
+    width: 310px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    z-index: 5;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  .filter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .filter-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px solid #eef2f6;
+    cursor: pointer;
+    user-select: none;
+  }
+  .filter-item:hover { background: #f1f5f9; }
+  .filter-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .swatch {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    border: 1px solid rgba(0,0,0,0.35);
+    flex-shrink: 0;
+  }
+  .swatch-emig {
+    background: linear-gradient(135deg, #ffcc00 48%, #ef4444 52%);
+  }
+  .line-sample {
+    width: 24px;
+    height: 0;
+    border-top: 2px solid #0f172a;
+    flex-shrink: 0;
+  }
+  .line-dashed { border-top-style: dashed; }
+  .line-green { border-top-color: #16a34a; border-top-width: 2.5px; }
+  .badge {
+    font-size: 11px;
+    color: var(--muted);
+    background: #e2e8f0;
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-weight: 600;
+  }
+
+  .inspector {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .card h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+  }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-weight: 600;
+    margin-right: 4px;
+    margin-bottom: 6px;
+  }
+  .pill-de { background: var(--yellow-bg); color: #854d0e; border: 1px solid #fde047; }
+  .pill-nonde { background: var(--blue-bg); color: #1e40af; border: 1px solid #93c5fd; }
+  .pill-emig { background: var(--red-bg); color: #991b1b; border: 1px solid #fca5a5; }
+  .pill-inst { background: var(--green-bg); color: #166534; border: 1px solid #86efac; }
+
+  .conn-group { margin-top: 8px; }
+  .conn-group strong { font-size: 11.5px; color: #334155; display: block; margin-bottom: 3px; }
+  .conn-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 3px; }
+  .conn-list li {
+    font-size: 12px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .conn-list li:hover { border-color: var(--accent); background: #eff6ff; }
+  .tag-type { font-size: 10px; color: var(--muted); }
+
+  #canvas-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    display: block;
+  }
+  svg:active { cursor: grabbing; }
+
+  .legend-overlay {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(4px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+    pointer-events: none;
+  }
+  .legend-overlay div { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+  .legend-overlay div:last-child { margin-bottom: 0; }
+  .hint-bar {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .node-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    fill: #0f172a;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: #ffffff;
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+  }
+  .node-sub {
+    font-size: 9.5px;
+    fill: #475569;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: #ffffff;
+    stroke-width: 3px;
+  }
+  .year-axis-line { stroke: #cbd5e1; stroke-dasharray: 4 4; stroke-width: 1; }
+  .year-axis-text { font-size: 11px; fill: #64748b; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Dirigenten – Interpretationslinien</h1>
+    <p>Interaktive Netzwerk- &amp; Chronologie-Visualisierung (62 Knoten · 71 Verbindungen)</p>
+  </div>
+  <div class="controls">
+    <div class="btn-group" id="layoutBtns">
+      <button class="btn active" data-layout="chrono">Chronologie (Geburtsjahr)</button>
+      <button class="btn" data-layout="force">Kräftebasiert (Cluster)</button>
+      <button class="btn" data-layout="radial">Zentriert (Einfluss-Hubs)</button>
+      <button class="btn" data-layout="yed">Original-Positionen (yEd)</button>
+    </div>
+    <input type="text" id="searchInput" class="search-box" placeholder="Dirigent suchen..." />
+    <button class="btn-action" id="resetBtn">Ansicht zurücksetzen</button>
+  </div>
+</header>
+
+<div class="main">
+  <aside>
+    <div>
+      <div class="section-title">Knoten-Filter (Tradition &amp; Exil)</div>
+      <div class="filter-list">
+        <label class="filter-item">
+          <span class="filter-left"><input type="checkbox" checked data-filter-node="deutsch" /><span class="swatch" style="background:#ffcc00"></span>Deutsch-österreichisch</span>
+          <span class="badge" id="cnt-de">0</span>
+        </label>
+        <label class="filter-item">
+          <span class="filter-left"><input type="checkbox" checked data-filter-node="nicht-deutsch" /><span class="swatch" style="background:#3366ff"></span>Außerhalb dt.-österr. Trad.</span>
+          <span class="badge" id="cnt-nonde">0</span>
+        </label>
+        <label class="filter-item">
+          <span class="filter-left"><input type="checkbox" checked data-filter-node="emigratedOnly" /><span class="swatch swatch-emig"></span>Nur Emigrierte hervorheben</span>
+          <span class="badge" id="cnt-emig">0</span>
+        </label>
+        <label class="filter-item">
+          <span class="filter-left"><input type="checkbox" checked data-filter-node="institution" /><span class="swatch" style="background:#339966"></span>Institution (Dr. Hoch's)</span>
+          <span class="badge" id="cnt-inst">0</span>
+        </label>
+        <label class="filter-item">
+          <span class="filter-left"><input type="checkbox" checked data-filter-node="isolated" /><span class="swatch" style="background:#94a3b8"></span>Unverbundene Knoten zeigen</span>
+          <span class="badge" id="cnt-iso">0</span>
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Kanten-Filter (Verbindungstypen)</div>
+      <div class="filter-list">
+        <label class="filter-item">
+          <span class="filter-left"><input type="checkbox" checked data-filter-edge="direct" /><span class="line-sample"></span>Direkter Einfluss</span>
+          <span class="badge" id="cnt-direct">0</span>
+        </label>
+        <label class="filter-item">
+          <span class="filter-left"><input type="checkbox" checked data-filter-edge="probable" /><span class="line-sample line-dashed"></span>Vermutbarer Einfluss</span>
+          <span class="badge" id="cnt-probable">0</span>
+        </label>
+        <label class="filter-item">
+          <span class="filter-left"><input type="checkbox" checked data-filter-edge="institutional" /><span class="line-sample line-green"></span>Institutionell</span>
+          <span class="badge" id="cnt-institutional">0</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="inspector">
+      <div class="section-title">Ausgewählter Knoten</div>
+      <div class="card" id="inspectorCard">
+        <p style="margin:0;color:var(--muted);">Klicke auf einen Knoten im Diagramm, um alle direkten und vermutbaren Linien isoliert anzuzeigen.</p>
+      </div>
+    </div>
+  </aside>
+
+  <div id="canvas-wrap">
+    <svg id="networkSvg">
+      <defs>
+        <marker id="arrow-direct" viewBox="0 -5 10 10" refX="17" refY="0" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,-4L9,0L0,4Z" fill="#0f172a" />
+        </marker>
+        <marker id="arrow-probable" viewBox="0 -5 10 10" refX="17" refY="0" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,-4L9,0L0,4Z" fill="#475569" />
+        </marker>
+        <marker id="arrow-inst" viewBox="0 -5 10 10" refX="17" refY="0" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,-4L9,0L0,4Z" fill="#16a34a" />
+        </marker>
+        <marker id="arrow-inst-start" viewBox="0 -5 10 10" refX="-7" refY="0" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M9,-4L0,0L9,4Z" fill="#16a34a" />
+        </marker>
+      </defs>
+      <g id="viewport">
+        <g id="gridLayer"></g>
+        <g id="edgeLayer"></g>
+        <g id="nodeLayer"></g>
+      </g>
+    </svg>
+
+    <div class="legend-overlay">
+      <div><span class="swatch" style="background:#ffcc00"></span> Deutsch-österreichische Tradition</div>
+      <div><span class="swatch" style="background:#3366ff"></span> Außerhalb dt.-österr. Tradition</div>
+      <div><span class="swatch" style="background:#ef4444;border-radius:50%"></span> Roter Kern/Ring = Emigriert</div>
+      <div><span class="swatch" style="background:#339966"></span> Institution (Dr. Hoch's Konservatorium)</div>
+      <div style="margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;"><span class="line-sample"></span> Nachgewiesener direkter Einfluss</div>
+      <div><span class="line-sample line-dashed"></span> Vermutbarer Einfluss (Generation/Ort)</div>
+      <div><span class="line-sample line-green"></span> Institutioneller Zusammenhang</div>
+    </div>
+
+    <div class="hint-bar">
+      Mausrad: Zoomen · Ziehen (Hintergrund): Verschieben · Ziehen (Knoten): Position anpassen · Klick auf Knoten: Ego-Netzwerk isolieren
+    </div>
+  </div>
+</div>
+
+<script>
+const NODES = [{"id": "n0", "label": "Richard Wagner (1813-1883)", "name": "Richard Wagner", "birth": 1813, "death": 1883, "tradition": "deutsch", "emigrated": false, "orig_x": 72.0, "orig_y": 427.0}, {"id": "n1", "label": "Felix Mottl (1856-1911)", "name": "Felix Mottl", "birth": 1856, "death": 1911, "tradition": "deutsch", "emigrated": false, "orig_x": 188.5, "orig_y": 427.0}, {"id": "n2", "label": "Alfred Hertz (1872-1942)", "name": "Alfred Hertz", "birth": 1872, "death": 1942, "tradition": "deutsch", "emigrated": true, "orig_x": 188.5, "orig_y": 656.0}, {"id": "n3", "label": "Otto Klemperer (1885-1973)", "name": "Otto Klemperer", "birth": 1885, "death": 1973, "tradition": "deutsch", "emigrated": true, "orig_x": 188.5, "orig_y": 727.0}, {"id": "n4", "label": "Max von Schillings (1868-1933)", "name": "Max von Schillings", "birth": 1868, "death": 1933, "tradition": "deutsch", "emigrated": false, "orig_x": 340.0, "orig_y": 294.0}, {"id": "n5", "label": "Carl Muck (1859-1940)", "name": "Carl Muck", "birth": 1859, "death": 1940, "tradition": "deutsch", "emigrated": false, "orig_x": 444.0, "orig_y": 503.0}, {"id": "n6", "label": "Richard Strauss (1864-1949)", "name": "Richard Strauss", "birth": 1864, "death": 1949, "tradition": "deutsch", "emigrated": false, "orig_x": -223.75, "orig_y": 473.625}, {"id": "n7", "label": "Adrian Boult (1889-1983)", "name": "Adrian Boult", "birth": 1889, "death": 1983, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": -49.25, "orig_y": 294.0}, {"id": "n8", "label": "Thomas Beecham (1879-1961)", "name": "Thomas Beecham", "birth": 1879, "death": 1961, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": -223.75, "orig_y": 221.5}, {"id": "n9", "label": "Wilhelm Furtwängler (1886-1954)", "name": "Wilhelm Furtwängler", "birth": 1886, "death": 1954, "tradition": "deutsch", "emigrated": false, "orig_x": 340.0, "orig_y": 427.0}, {"id": "n10", "label": "Victor deSabata (1892-1967)", "name": "Victor deSabata", "birth": 1892, "death": 1967, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": 444.0, "orig_y": 727.0}, {"id": "n11", "label": "Fritz Busch (1890-1951)", "name": "Fritz Busch", "birth": 1890, "death": 1951, "tradition": "deutsch", "emigrated": true, "orig_x": -223.75, "orig_y": 809.0}, {"id": "n12", "label": "Arturo Toscanini (1867-1957)", "name": "Arturo Toscanini", "birth": 1867, "death": 1957, "tradition": "nicht-deutsch", "emigrated": true, "orig_x": 444.0, "orig_y": 809.0}, {"id": "n13", "label": "Hans von Bülow (1830-1894)", "name": "Hans von Bülow", "birth": 1830, "death": 1894, "tradition": "deutsch", "emigrated": false, "orig_x": -49.25, "orig_y": 503.0}, {"id": "n14", "label": "Bruno Walter (1876-1962)", "name": "Bruno Walter", "birth": 1876, "death": 1962, "tradition": "deutsch", "emigrated": true, "orig_x": -49.25, "orig_y": 580.75}, {"id": "n15", "label": "Erich Kleiber (1890-1956)", "name": "Erich Kleiber", "birth": 1890, "death": 1956, "tradition": "deutsch", "emigrated": true, "orig_x": 188.5, "orig_y": 809.0}, {"id": "n16", "label": "Arthur Nikisch (1855-1922)", "name": "Arthur Nikisch", "birth": 1855, "death": 1922, "tradition": "deutsch", "emigrated": false, "orig_x": 72.0, "orig_y": 349.0}, {"id": "n17", "label": "Clemens Krauss (1893-1954)", "name": "Clemens Krauss", "birth": 1893, "death": 1954, "tradition": "deutsch", "emigrated": false, "orig_x": -223.75, "orig_y": 349.0}, {"id": "n18", "label": "Hans Knappertsbusch (1888-1965)", "name": "Hans Knappertsbusch", "birth": 1888, "death": 1965, "tradition": "deutsch", "emigrated": false, "orig_x": 72.0, "orig_y": 533.0}, {"id": "n19", "label": "Fritz Reiner (1888-1963)", "name": "Fritz Reiner", "birth": 1888, "death": 1963, "tradition": "deutsch", "emigrated": false, "orig_x": -223.75, "orig_y": 580.75}, {"id": "n20", "label": "Václav Talich (1883-1961)", "name": "Václav Talich", "birth": 1883, "death": 1961, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": -49.25, "orig_y": 149.0}, {"id": "n21", "label": "Karl Böhm (1894-1981)", "name": "Karl Böhm", "birth": 1894, "death": 1981, "tradition": "deutsch", "emigrated": false, "orig_x": 444.0, "orig_y": 580.75}, {"id": "n25", "label": "Dr Hoch's Konservatorium (Frankfurt/Main)", "name": "Dr Hoch's Konservatorium (Frankfurt/Main)", "birth": null, "death": null, "tradition": "institution", "emigrated": false, "orig_x": -49.25, "orig_y": 727.0}, {"id": "n26", "label": "Fritz Steinbach (1855-1916)", "name": "Fritz Steinbach", "birth": 1855, "death": 1916, "tradition": "deutsch", "emigrated": false, "orig_x": -223.75, "orig_y": 727.0}, {"id": "n27", "label": "Leopold Stokowski (1882-1977)", "name": "Leopold Stokowski", "birth": 1882, "death": 1977, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": -223.75, "orig_y": 294.0}, {"id": "n28", "label": "Eugene Goosens (1893-1962)", "name": "Eugene Goosens", "birth": 1893, "death": 1962, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": -419.75, "orig_y": 266.7329}, {"id": "n29", "label": "Siegfried Wagner (1869-1930)", "name": "Siegfried Wagner", "birth": 1869, "death": 1930, "tradition": "deutsch", "emigrated": false, "orig_x": -374.578125, "orig_y": 427.0}, {"id": "n30", "label": "Albert Coates (1881-1953)", "name": "Albert Coates", "birth": 1881, "death": 1953, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": -223.75, "orig_y": 149.0}, {"id": "n31", "label": "Karl Elmendorff (1891-1962)", "name": "Karl Elmendorff", "birth": 1891, "death": 1962, "tradition": "deutsch", "emigrated": false, "orig_x": 634.421875, "orig_y": 399.779775}, {"id": "n32", "label": "Désiré-Émile Inghelbrecht (1880-1965)", "name": "Désiré-Émile Inghelbrecht", "birth": 1880, "death": 1965, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": 588.421875, "orig_y": 809.0}, {"id": "n33", "label": "Artur Bodanzky (1877-1939)", "name": "Artur Bodanzky", "birth": 1877, "death": 1939, "tradition": "deutsch", "emigrated": true, "orig_x": -387.578125, "orig_y": 349.0}, {"id": "n34", "label": "Hans Weisbach (1885-1961)", "name": "Hans Weisbach", "birth": 1885, "death": 1961, "tradition": "deutsch", "emigrated": false, "orig_x": 634.421875, "orig_y": 325.779775}, {"id": "n35", "label": "Willem Mengelberg (1871-1951)", "name": "Willem Mengelberg", "birth": 1871, "death": 1951, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": 444.0, "orig_y": 891.0}, {"id": "n36", "label": "Erich Leinsdorf (1912-1993)", "name": "Erich Leinsdorf", "birth": 1912, "death": 1993, "tradition": "deutsch", "emigrated": true, "orig_x": 634.421875, "orig_y": 533.0}, {"id": "n37", "label": "Robert Heger (1886-1978)", "name": "Robert Heger", "birth": 1886, "death": 1978, "tradition": "deutsch", "emigrated": false, "orig_x": 634.421875, "orig_y": 251.77977499999997}, {"id": "n38", "label": "Artur Rodzinski (1892-1958)", "name": "Artur Rodzinski", "birth": 1892, "death": 1958, "tradition": "nicht-deutsch", "emigrated": true, "orig_x": 614.421875, "orig_y": 727.0}, {"id": "n39", "label": "Jonel Perlea (1900-1970)", "name": "Jonel Perlea", "birth": 1900, "death": 1970, "tradition": "nicht-deutsch", "emigrated": true, "orig_x": 614.421875, "orig_y": 891.0}, {"id": "n40", "label": "Franz Konwitschny (1901-1962)", "name": "Franz Konwitschny", "birth": 1901, "death": 1962, "tradition": "deutsch", "emigrated": false, "orig_x": 72.0, "orig_y": 266.7329}, {"id": "n41", "label": "Carl Schuricht (1880-1967)", "name": "Carl Schuricht", "birth": 1880, "death": 1967, "tradition": "deutsch", "emigrated": false, "orig_x": 188.5, "orig_y": 266.7329}, {"id": "n42", "label": "Nikolai Golovanov (1891-1967)", "name": "Nikolai Golovanov", "birth": 1891, "death": 1967, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": 130.25, "orig_y": 198.0}, {"id": "n43", "label": "Herbert v. Karajan (1908-1989)", "name": "Herbert v. Karajan", "birth": 1908, "death": 1989, "tradition": "deutsch", "emigrated": false, "orig_x": -374.578125, "orig_y": 533.0}, {"id": "n44", "label": "Eugene Ormandy (1899-1985)", "name": "Eugene Ormandy", "birth": 1899, "death": 1985, "tradition": "deutsch", "emigrated": true, "orig_x": -419.75, "orig_y": 149.0}, {"id": "n45", "label": "William Steinberg (1899-1978)", "name": "William Steinberg", "birth": 1899, "death": 1978, "tradition": "deutsch", "emigrated": true, "orig_x": 301.421875, "orig_y": 656.0}, {"id": "n46", "label": "Eugen Jochum (1902-1987)", "name": "Eugen Jochum", "birth": 1902, "death": 1987, "tradition": "deutsch", "emigrated": false, "orig_x": -374.578125, "orig_y": 606.779775}, {"id": "n47", "label": "Rudolf Moralt (1902-1958)", "name": "Rudolf Moralt", "birth": 1902, "death": 1958, "tradition": "deutsch", "emigrated": false, "orig_x": 634.421875, "orig_y": 606.779775}, {"id": "n48", "label": "Jascha Horenstein (1898-1973)", "name": "Jascha Horenstein", "birth": 1898, "death": 1973, "tradition": "deutsch", "emigrated": true, "orig_x": 634.421875, "orig_y": 459.779775}, {"id": "n49", "label": "Paul Kletzki (1900-1973)", "name": "Paul Kletzki", "birth": 1900, "death": 1973, "tradition": "deutsch", "emigrated": true, "orig_x": 779.0, "orig_y": 294.0}, {"id": "n50", "label": "Charles Munch (1891-1968)", "name": "Charles Munch", "birth": 1891, "death": 1968, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": 268.421875, "orig_y": 891.0}, {"id": "n51", "label": "Paul Paray (1886-1979)", "name": "Paul Paray", "birth": 1886, "death": 1979, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": 113.421875, "orig_y": 891.0}, {"id": "n52", "label": "Fritz Stiedry (1883-1968)", "name": "Fritz Stiedry", "birth": 1883, "death": 1968, "tradition": "deutsch", "emigrated": true, "orig_x": -374.578125, "orig_y": 715.779775}, {"id": "n53", "label": "Rudolf Kempe (1910-1976)", "name": "Rudolf Kempe", "birth": 1910, "death": 1976, "tradition": "deutsch", "emigrated": false, "orig_x": -490.421875, "orig_y": 503.0}, {"id": "n54", "label": "John Barbirolli (1899-1970)", "name": "John Barbirolli", "birth": 1899, "death": 1970, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": -136.5, "orig_y": 84.77977499999997}, {"id": "n55", "label": "Antal Dorati (1906-1988)", "name": "Antal Dorati", "birth": 1906, "death": 1988, "tradition": "deutsch", "emigrated": true, "orig_x": -49.25, "orig_y": 852.0}, {"id": "n56", "label": "Joseph Rosenstock (1895-1985)", "name": "Joseph Rosenstock", "birth": 1895, "death": 1985, "tradition": "deutsch", "emigrated": true, "orig_x": -419.75, "orig_y": 809.0}, {"id": "n57", "label": "George Szell (1897-1970)", "name": "George Szell", "birth": 1897, "death": 1970, "tradition": "deutsch", "emigrated": true, "orig_x": 795.0, "orig_y": 399.779775}, {"id": "n58", "label": "Pierre Monteux (1875-1964)", "name": "Pierre Monteux", "birth": 1875, "death": 1964, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": 288.421875, "orig_y": 84.77977499999997}, {"id": "n59", "label": "Hans Schmidt-Isserstedt (1900-1973)", "name": "Hans Schmidt-Isserstedt", "birth": 1900, "death": 1973, "tradition": "deutsch", "emigrated": false, "orig_x": 795.0, "orig_y": 503.0}, {"id": "n60", "label": "Luigi Toffolo (1909-2004)", "name": "Luigi Toffolo", "birth": 1909, "death": 2004, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": 759.0, "orig_y": 775.0}, {"id": "n61", "label": "Arthur Fiedler (1894-1979)", "name": "Arthur Fiedler", "birth": 1894, "death": 1979, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": -321.75, "orig_y": 84.77977499999997}, {"id": "n62", "label": "George Solti (1912-1997)", "name": "George Solti", "birth": 1912, "death": 1997, "tradition": "deutsch", "emigrated": true, "orig_x": 411.7109375, "orig_y": 84.77977499999997}, {"id": "n63", "label": "Yevgeny Mravinsky (1903-1988)", "name": "Yevgeny Mravinsky", "birth": 1903, "death": 1988, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": 759.0, "orig_y": 852.0}, {"id": "n64", "label": "Reginald Goodall (1901-1990)", "name": "Reginald Goodall", "birth": 1901, "death": 1990, "tradition": "nicht-deutsch", "emigrated": false, "orig_x": 165.1328125, "orig_y": 84.77977499999997}];
+const EDGES = [{"id": "e0", "source": "n0", "target": "n1", "type": "direct", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e1", "source": "n1", "target": "n9", "type": "direct", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e2", "source": "n0", "target": "n16", "type": "direct", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e3", "source": "n4", "target": "n9", "type": "direct", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e4", "source": "n13", "target": "n6", "type": "direct", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e5", "source": "n16", "target": "n7", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e6", "source": "n13", "target": "n14", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e7", "source": "n16", "target": "n17", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e8", "source": "n0", "target": "n18", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e9", "source": "n6", "target": "n19", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e10", "source": "n16", "target": "n20", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e11", "source": "n5", "target": "n21", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e12", "source": "n14", "target": "n21", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e13", "source": "n3", "target": "n25", "type": "institutional", "arrow_source": "standard", "arrow_target": "none"}, {"id": "e14", "source": "n2", "target": "n25", "type": "institutional", "arrow_source": "standard", "arrow_target": "none"}, {"id": "e15", "source": "n0", "target": "n4", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e16", "source": "n6", "target": "n4", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e17", "source": "n0", "target": "n6", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e18", "source": "n0", "target": "n13", "type": "direct", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e19", "source": "n6", "target": "n7", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e20", "source": "n25", "target": "n26", "type": "institutional", "arrow_source": "standard", "arrow_target": "standard"}, {"id": "e21", "source": "n26", "target": "n18", "type": "institutional", "arrow_source": "none", "arrow_target": "standard"}, {"id": "e22", "source": "n26", "target": "n11", "type": "institutional", "arrow_source": "none", "arrow_target": "standard"}, {"id": "e23", "source": "n1", "target": "n5", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e24", "source": "n12", "target": "n10", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e25", "source": "n16", "target": "n27", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e26", "source": "n16", "target": "n9", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e27", "source": "n8", "target": "n28", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e28", "source": "n27", "target": "n28", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e29", "source": "n0", "target": "n29", "type": "direct", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e30", "source": "n6", "target": "n29", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e31", "source": "n16", "target": "n30", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e32", "source": "n9", "target": "n31", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e33", "source": "n12", "target": "n32", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e34", "source": "n8", "target": "n33", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e35", "source": "n9", "target": "n34", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e36", "source": "n14", "target": "n36", "type": "direct", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e37", "source": "n9", "target": "n36", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e38", "source": "n9", "target": "n37", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e39", "source": "n12", "target": "n38", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e40", "source": "n12", "target": "n39", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e41", "source": "n16", "target": "n40", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e42", "source": "n9", "target": "n41", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e43", "source": "n16", "target": "n41", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e44", "source": "n16", "target": "n42", "type": "direct", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e45", "source": "n9", "target": "n43", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e46", "source": "n6", "target": "n43", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e47", "source": "n27", "target": "n44", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e48", "source": "n3", "target": "n45", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e49", "source": "n9", "target": "n46", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e50", "source": "n21", "target": "n47", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e51", "source": "n9", "target": "n48", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e52", "source": "n9", "target": "n49", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e53", "source": "n12", "target": "n50", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e54", "source": "n14", "target": "n52", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e55", "source": "n6", "target": "n53", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e56", "source": "n8", "target": "n54", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e57", "source": "n7", "target": "n54", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e58", "source": "n50", "target": "n51", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e59", "source": "n12", "target": "n55", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e60", "source": "n19", "target": "n55", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e61", "source": "n14", "target": "n56", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e62", "source": "n11", "target": "n56", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e63", "source": "n9", "target": "n57", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e64", "source": "n12", "target": "n57", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e65", "source": "n9", "target": "n59", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e66", "source": "n10", "target": "n60", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e67", "source": "n12", "target": "n60", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e68", "source": "n27", "target": "n61", "type": "probable", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e69", "source": "n12", "target": "n36", "type": "direct", "arrow_source": "none", "arrow_target": "delta"}, {"id": "e70", "source": "n27", "target": "n38", "type": "direct", "arrow_source": "none", "arrow_target": "delta"}];
+
+const nodeMap = new Map(NODES.map(n => [n.id, n]));
+
+// Compute degrees
+NODES.forEach(n => {
+  n.inEdges = EDGES.filter(e => e.target === n.id);
+  n.outEdges = EDGES.filter(e => e.source === n.id);
+  n.degree = n.inEdges.length + n.outEdges.length;
+  n.x = 0;
+  n.y = 0;
+});
+
+// Counts
+document.getElementById('cnt-de').textContent = NODES.filter(n => n.tradition === 'deutsch').length;
+document.getElementById('cnt-nonde').textContent = NODES.filter(n => n.tradition === 'nicht-deutsch').length;
+document.getElementById('cnt-emig').textContent = NODES.filter(n => n.emigrated).length;
+document.getElementById('cnt-inst').textContent = NODES.filter(n => n.tradition === 'institution').length;
+document.getElementById('cnt-iso').textContent = NODES.filter(n => n.degree === 0).length;
+
+document.getElementById('cnt-direct').textContent = EDGES.filter(e => e.type === 'direct').length;
+document.getElementById('cnt-probable').textContent = EDGES.filter(e => e.type === 'probable').length;
+document.getElementById('cnt-institutional').textContent = EDGES.filter(e => e.type === 'institutional').length;
+
+// State
+let currentLayout = 'chrono';
+let selectedNodeId = null;
+let searchTerm = '';
+let highlightEmigratedMode = false;
+
+const nodeFilters = {
+  deutsch: true,
+  'nicht-deutsch': true,
+  institution: true,
+  isolated: true
+};
+const edgeFilters = {
+  direct: true,
+  probable: true,
+  institutional: true
+};
+
+// Fix checkbox logic for "Nur Emigrierte hervorheben"
+const emigCheckbox = document.querySelector('[data-filter-node="emigratedOnly"]');
+emigCheckbox.checked = false;
+emigCheckbox.addEventListener('change', e => {
+  highlightEmigratedMode = e.target.checked;
+  render();
+});
+
+document.querySelectorAll('[data-filter-node]').forEach(cb => {
+  const key = cb.dataset.filterNode;
+  if (key === 'emigratedOnly') return;
+  cb.addEventListener('change', e => {
+    nodeFilters[key] = e.target.checked;
+    render();
+  });
+});
+
+document.querySelectorAll('[data-filter-edge]').forEach(cb => {
+  const key = cb.dataset.filterEdge;
+  cb.addEventListener('change', e => {
+    edgeFilters[key] = e.target.checked;
+    render();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchTerm = e.target.value.trim().toLowerCase();
+  render();
+});
+
+// Layout computations
+function applyLayout(type) {
+  currentLayout = type;
+  const gridLayer = document.getElementById('gridLayer');
+  gridLayer.innerHTML = '';
+
+  if (type === 'yed') {
+    NODES.forEach(n => {
+      n.x = n.orig_x * 1.35 + 450;
+      n.y = n.orig_y * 1.15 + 40;
+    });
+  } else if (type === 'chrono') {
+    // X-axis by birth year (1810 to 1920), Y-axis grouped cleanly by tradition & lineage
+    const minYear = 1810, maxYear = 1920;
+    const width = 1550;
+    const leftPad = 120;
+
+    // Draw decade gridlines
+    for (let yr = 1810; yr <= 1920; yr += 10) {
+      const gx = leftPad + ((yr - minYear) / (maxYear - minYear)) * width;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', gx);
+      line.setAttribute('y1', 40);
+      line.setAttribute('x2', gx);
+      line.setAttribute('y2', 1120);
+      line.setAttribute('class', 'year-axis-line');
+      gridLayer.appendChild(line);
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', gx);
+      txt.setAttribute('y', 28);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('class', 'year-axis-text');
+      txt.textContent = yr;
+      gridLayer.appendChild(txt);
+    }
+
+    // Separate bands:
+    // Top band: nicht-deutsch (y: 90..360)
+    // Middle band: deutsch-österreichisch (y: 410..860)
+    // Bottom band: institution & isolated (y: 910..1080)
+    const buckets = { nonde: [], de: [], inst: [], iso: [] };
+    NODES.forEach(n => {
+      if (n.tradition === 'institution') buckets.inst.push(n);
+      else if (n.degree === 0) buckets.iso.push(n);
+      else if (n.tradition === 'nicht-deutsch') buckets.nonde.push(n);
+      else buckets.de.push(n);
+    });
+
+    const placeBucket = (arr, yStart, yEnd) => {
+      arr.sort((a, b) => (a.birth || 1875) - (b.birth || 1875));
+      const lanes = 7;
+      arr.forEach((n, idx) => {
+        const yr = n.birth || 1875;
+        n.x = leftPad + ((yr - minYear) / (maxYear - minYear)) * width;
+        const lane = idx % lanes;
+        n.y = yStart + (lane / Math.max(1, lanes - 1)) * (yEnd - yStart);
+      });
+    };
+
+    placeBucket(buckets.nonde, 85, 345);
+    placeBucket(buckets.de, 415, 845);
+    placeBucket(buckets.inst, 910, 910);
+    buckets.inst.forEach(n => { n.x = leftPad + ((1878 - minYear) / (maxYear - minYear)) * width; });
+    placeBucket(buckets.iso, 990, 1080);
+
+    // Light vertical relaxation to untangle crossings while preserving birth-year X
+    for (let iter = 0; iter < 60; iter++) {
+      NODES.forEach(a => {
+        let fy = 0;
+        NODES.forEach(b => {
+          if (a === b) return;
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          if (Math.abs(dx) < 130 && Math.abs(dy) < 42) {
+            fy += (dy >= 0 ? 1 : -1) * (42 - Math.abs(dy)) * 0.18;
+          }
+        });
+        EDGES.forEach(e => {
+          if (e.source === a.id || e.target === a.id) {
+            const other = nodeMap.get(e.source === a.id ? e.target : e.source);
+            if (other) fy += (other.y - a.y) * 0.025;
+          }
+        });
+        a.y = Math.max(60, Math.min(1100, a.y + fy));
+      });
+    }
+  } else if (type === 'radial') {
+    // Major hubs in center, satellites around them
+    const hubs = ['n0', 'n9', 'n16', 'n12', 'n6', 'n14', 'n27'];
+    const cx = 820, cy = 540;
+    hubs.forEach((hid, idx) => {
+      const h = nodeMap.get(hid);
+      if (!h) return;
+      const angle = (idx / hubs.length) * Math.PI * 2;
+      const r = hid === 'n0' ? 0 : 185;
+      h.x = cx + Math.cos(angle) * r;
+      h.y = cy + Math.sin(angle) * r;
+    });
+
+    const others = NODES.filter(n => !hubs.includes(n.id));
+    others.forEach((n, idx) => {
+      // Find connected hub if any
+      let parentHub = null;
+      for (const e of EDGES) {
+        if (e.target === n.id && hubs.includes(e.source)) { parentHub = nodeMap.get(e.source); break; }
+        if (e.source === n.id && hubs.includes(e.target)) { parentHub = nodeMap.get(e.target); break; }
+      }
+      if (parentHub) {
+        const baseAngle = Math.atan2(parentHub.y - cy, parentHub.x - cx);
+        const jitter = ((idx % 11) - 5) * 0.24;
+        const dist = 360 + (idx % 3) * 65;
+        n.x = cx + Math.cos(baseAngle + jitter) * dist;
+        n.y = cy + Math.sin(baseAngle + jitter) * dist;
+      } else {
+        const angle = (idx / others.length) * Math.PI * 2;
+        n.x = cx + Math.cos(angle) * 510;
+        n.y = cy + Math.sin(angle) * 510;
+      }
+    });
+  } else if (type === 'force') {
+    // Deterministic seeded circle init + Fruchterman-Reingold style simulation
+    const cx = 820, cy = 540;
+    NODES.forEach((n, i) => {
+      const a = (i / NODES.length) * Math.PI * 2;
+      const r = n.degree > 4 ? 140 : (n.degree > 0 ? 340 : 520);
+      n.x = cx + Math.cos(a) * r;
+      n.y = cy + Math.sin(a) * r;
+    });
+
+    for (let step = 0; step < 240; step++) {
+      const temp = 18 * (1 - step / 240);
+      NODES.forEach(a => { a.fx = 0; a.fy = 0; });
+
+      // Repulsion
+      for (let i = 0; i < NODES.length; i++) {
+        for (let j = i + 1; j < NODES.length; j++) {
+          const a = NODES[i], b = NODES[j];
+          let dx = a.x - b.x, dy = a.y - b.y;
+          let dist = Math.hypot(dx, dy) || 0.1;
+          const minSep = 115;
+          if (dist < 420) {
+            const rep = (minSep * minSep) / dist * 0.55;
+            const rx = (dx / dist) * rep;
+            const ry = (dy / dist) * rep;
+            a.fx += rx; a.fy += ry;
+            b.fx -= rx; b.fy -= ry;
+          }
+        }
+      }
+
+      // Attraction along edges
+      EDGES.forEach(e => {
+        const s = nodeMap.get(e.source), t = nodeMap.get(e.target);
+        if (!s || !t) return;
+        const dx = t.x - s.x, dy = t.y - s.y;
+        const dist = Math.hypot(dx, dy) || 0.1;
+        const ideal = e.type === 'direct' ? 145 : 185;
+        const force = (dist - ideal) * 0.045;
+        const ax = (dx / dist) * force;
+        const ay = (dy / dist) * force;
+        s.fx += ax; s.fy += ay;
+        t.fx -= ax; t.fy -= ay;
+      });
+
+      // Gentle gravity toward center
+      NODES.forEach(n => {
+        n.fx += (cx - n.x) * 0.012;
+        n.fy += (cy - n.y) * 0.012;
+        const mag = Math.hypot(n.fx, n.fy) || 1;
+        n.x += (n.fx / mag) * Math.min(mag, temp);
+        n.y += (n.fy / mag) * Math.min(mag, temp);
+      });
+    }
+  }
+}
+
+// Pan & Zoom
+const svg = document.getElementById('networkSvg');
+const viewport = document.getElementById('viewport');
+let view = { x: 0, y: 0, scale: 0.78 };
+let isPanning = false;
+let panStart = { x: 0, y: 0 };
+let draggedNode = null;
+
+function updateTransform() {
+  viewport.setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.scale})`);
+}
+
+function fitToView() {
+  const wrap = document.getElementById('canvas-wrap');
+  const w = wrap.clientWidth || 1000;
+  const h = wrap.clientHeight || 700;
+  const xs = NODES.map(n => n.x);
+  const ys = NODES.map(n => n.y);
+  const minX = Math.min(...xs) - 130;
+  const maxX = Math.max(...xs) + 150;
+  const minY = Math.min(...ys) - 80;
+  const maxY = Math.max(...ys) + 90;
+  const gw = maxX - minX;
+  const gh = maxY - minY;
+  const scale = Math.min(w / gw, h / gh, 1.15);
+  view.scale = scale;
+  view.x = (w - gw * scale) / 2 - minX * scale;
+  view.y = (h - gh * scale) / 2 - minY * scale;
+  updateTransform();
+}
+
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = svg.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  const newScale = Math.max(0.25, Math.min(3.5, view.scale * factor));
+  view.x = mx - (mx - view.x) * (newScale / view.scale);
+  view.y = my - (my - view.y) * (newScale / view.scale);
+  view.scale = newScale;
+  updateTransform();
+}, { passive: false });
+
+svg.addEventListener('mousedown', e => {
+  if (e.target.closest('.node-group')) return;
+  isPanning = true;
+  panStart = { x: e.clientX - view.x, y: e.clientY - view.y };
+  if (selectedNodeId) {
+    selectedNodeId = null;
+    updateInspector(null);
+    render();
+  }
+});
+
+window.addEventListener('mousemove', e => {
+  if (draggedNode) {
+    const rect = svg.getBoundingClientRect();
+    draggedNode.x = (e.clientX - rect.left - view.x) / view.scale;
+    draggedNode.y = (e.clientY - rect.top - view.y) / view.scale;
+    render();
+  } else if (isPanning) {
+    view.x = e.clientX - panStart.x;
+    view.y = e.clientY - panStart.y;
+    updateTransform();
+  }
+});
+
+window.addEventListener('mouseup', () => {
+  isPanning = false;
+  draggedNode = null;
+});
+
+function isNodeVisible(n) {
+  if (n.degree === 0 && !nodeFilters.isolated) return false;
+  if (!nodeFilters[n.tradition]) return false;
+  return true;
+}
+
+function updateInspector(node) {
+  const card = document.getElementById('inspectorCard');
+  if (!node) {
+    card.innerHTML = `<p style="margin:0;color:var(--muted);">Klicke auf einen Knoten im Diagramm, um alle direkten und vermutbaren Linien isoliert anzuzeigen.</p>`;
+    return;
+  }
+
+  let pills = '';
+  if (node.tradition === 'deutsch') pills += `<span class="pill pill-de">Deutsch-österreichisch</span>`;
+  else if (node.tradition === 'nicht-deutsch') pills += `<span class="pill pill-nonde">Außerhalb dt.-österr. Trad.</span>`;
+  else if (node.tradition === 'institution') pills += `<span class="pill pill-inst">Institution</span>`;
+
+  if (node.emigrated) pills += `<span class="pill pill-emig">Emigriert</span>`;
+
+  const typeLabel = t => t === 'direct' ? 'direkt' : (t === 'probable' ? 'vermutbar' : 'institutionell');
+
+  const inHtml = node.inEdges.map(e => {
+    const src = nodeMap.get(e.source);
+    return `<li onclick="focusNode('${src.id}')"><span>← ${src.name}</span><span class="tag-type">${typeLabel(e.type)}</span></li>`;
+  }).join('');
+
+  const outHtml = node.outEdges.map(e => {
+    const tgt = nodeMap.get(e.target);
+    return `<li onclick="focusNode('${tgt.id}')"><span>→ ${tgt.name}</span><span class="tag-type">${typeLabel(e.type)}</span></li>`;
+  }).join('');
+
+  card.innerHTML = `
+    <h3>${node.label}</h3>
+    <div>${pills}</div>
+    <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+      Verbindungen gesamt: <strong>${node.degree}</strong> (${node.inEdges.length} eingehend · ${node.outEdges.length} ausgehend)
+    </div>
+    ${node.inEdges.length ? `<div class="conn-group"><strong>Einflüsse / Bezüge von:</strong><ul class="conn-list">${inHtml}</ul></div>` : ''}
+    ${node.outEdges.length ? `<div class="conn-group"><strong>Wirkung / Bezüge zu:</strong><ul class="conn-list">${outHtml}</ul></div>` : ''}
+    ${node.degree === 0 ? `<div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Noch ohne Kanten im aktuellen yEd-Netz.</div>` : ''}
+  `;
+}
+
+window.focusNode = function(id) {
+  selectedNodeId = id;
+  const n = nodeMap.get(id);
+  updateInspector(n);
+  render();
+};
+
+function render() {
+  const edgeLayer = document.getElementById('edgeLayer');
+  const nodeLayer = document.getElementById('nodeLayer');
+  edgeLayer.innerHTML = '';
+  nodeLayer.innerHTML = '';
+
+  const visibleNodes = new Set(NODES.filter(isNodeVisible).map(n => n.id));
+
+  // Neighbor set if node is selected
+  const activeNeighbors = new Set();
+  const activeEdgeIds = new Set();
+  if (selectedNodeId) {
+    activeNeighbors.add(selectedNodeId);
+    EDGES.forEach(e => {
+      if (!edgeFilters[e.type]) return;
+      if (e.source === selectedNodeId || e.target === selectedNodeId) {
+        activeEdgeIds.add(e.id);
+        activeNeighbors.add(e.source);
+        activeNeighbors.add(e.target);
+      }
+    });
+  }
+
+  // Render Edges
+  EDGES.forEach(e => {
+    if (!edgeFilters[e.type]) return;
+    if (!visibleNodes.has(e.source) || !visibleNodes.has(e.target)) return;
+
+    const s = nodeMap.get(e.source);
+    const t = nodeMap.get(e.target);
+    if (!s || !t) return;
+
+    const isHighlighted = selectedNodeId ? activeEdgeIds.has(e.id) : true;
+    const opacity = selectedNodeId ? (isHighlighted ? 0.95 : 0.08) : (highlightEmigratedMode ? 0.25 : 0.72);
+
+    // Slight quadratic curve to prevent overlap on parallel paths
+    const mx = (s.x + t.x) / 2;
+    const my = (s.y + t.y) / 2;
+    const dx = t.x - s.x;
+    const dy = t.y - s.y;
+    const norm = Math.hypot(dx, dy) || 1;
+    const offset = 14;
+    const cx = mx - (dy / norm) * offset;
+    const cy = my + (dx / norm) * offset;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M ${s.x} ${s.y} Q ${cx} ${cy} ${t.x} ${t.y}`);
+    path.setAttribute('fill', 'none');
+
+    if (e.type === 'institutional') {
+      path.setAttribute('stroke', '#16a34a');
+      path.setAttribute('stroke-width', isHighlighted && selectedNodeId ? '2.6' : '1.8');
+      if (e.arrow_target === 'standard' || e.arrow_target === 'delta') {
+        path.setAttribute('marker-end', 'url(#arrow-inst)');
+      }
+      if (e.arrow_source === 'standard') {
+        path.setAttribute('marker-start', 'url(#arrow-inst-start)');
+      }
+    } else if (e.type === 'direct') {
+      path.setAttribute('stroke', '#0f172a');
+      path.setAttribute('stroke-width', isHighlighted && selectedNodeId ? '2.5' : '1.7');
+      path.setAttribute('marker-end', 'url(#arrow-direct)');
+    } else {
+      path.setAttribute('stroke', '#475569');
+      path.setAttribute('stroke-width', isHighlighted && selectedNodeId ? '2.1' : '1.3');
+      path.setAttribute('stroke-dasharray', '5 4');
+      path.setAttribute('marker-end', 'url(#arrow-probable)');
+    }
+
+    path.setAttribute('opacity', opacity);
+    edgeLayer.appendChild(path);
+  });
+
+  // Render Nodes
+  NODES.forEach(n => {
+    if (!visibleNodes.has(n.id)) return;
+
+    const matchesSearch = searchTerm && n.label.toLowerCase().includes(searchTerm);
+    let opacity = 1;
+    if (selectedNodeId && !activeNeighbors.has(n.id)) opacity = 0.16;
+    if (highlightEmigratedMode && !n.emigrated) opacity = 0.2;
+    if (searchTerm && !matchesSearch) opacity = 0.15;
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'node-group');
+    g.setAttribute('transform', `translate(${n.x},${n.y})`);
+    g.setAttribute('opacity', opacity);
+    g.style.cursor = 'pointer';
+
+    const radius = n.id === 'n0' ? 14 : (n.tradition === 'institution' ? 13 : (n.degree >= 5 ? 11.5 : 9.5));
+
+    // Outer emigrated halo if emigrated
+    if (n.emigrated) {
+      const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      halo.setAttribute('r', radius + 4.5);
+      halo.setAttribute('fill', '#fee2e2');
+      halo.setAttribute('stroke', '#dc2626');
+      halo.setAttribute('stroke-width', '2');
+      g.appendChild(halo);
+    }
+
+    // Selection or Search ring
+    if (selectedNodeId === n.id || matchesSearch) {
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('r', radius + 8);
+      ring.setAttribute('fill', 'none');
+      ring.setAttribute('stroke', '#f59e0b');
+      ring.setAttribute('stroke-width', '2.5');
+      g.appendChild(ring);
+    }
+
+    // Main node shape
+    if (n.tradition === 'institution') {
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', -12);
+      rect.setAttribute('y', -12);
+      rect.setAttribute('width', 24);
+      rect.setAttribute('height', 24);
+      rect.setAttribute('rx', 5);
+      rect.setAttribute('fill', '#339966');
+      rect.setAttribute('stroke', '#0f172a');
+      rect.setAttribute('stroke-width', '1.5');
+      g.appendChild(rect);
+    } else {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('r', radius);
+      const fillColor = n.tradition === 'deutsch' ? '#ffcc00' : '#3366ff';
+      circle.setAttribute('fill', fillColor);
+      circle.setAttribute('stroke', n.emigrated ? '#b91c1c' : '#0f172a');
+      circle.setAttribute('stroke-width', n.emigrated ? '2' : '1.4');
+      g.appendChild(circle);
+
+      // Red center dot for emigrated conductors (dual-coding: clearly visible at any zoom)
+      if (n.emigrated) {
+        const inner = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        inner.setAttribute('r', radius * 0.45);
+        inner.setAttribute('fill', '#dc2626');
+        g.appendChild(inner);
+      }
+    }
+
+    // Label
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    lbl.setAttribute('y', radius + 14);
+    lbl.setAttribute('text-anchor', 'middle');
+    lbl.setAttribute('class', 'node-label');
+    lbl.textContent = n.name;
+    g.appendChild(lbl);
+
+    if (n.birth && n.death) {
+      const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      sub.setAttribute('y', radius + 25);
+      sub.setAttribute('text-anchor', 'middle');
+      sub.setAttribute('class', 'node-sub');
+      sub.textContent = `${n.birth}–${n.death}`;
+      g.appendChild(sub);
+    }
+
+    g.addEventListener('mousedown', ev => {
+      ev.stopPropagation();
+      draggedNode = n;
+    });
+
+    g.addEventListener('click', ev => {
+      ev.stopPropagation();
+      selectedNodeId = (selectedNodeId === n.id) ? null : n.id;
+      updateInspector(selectedNodeId ? n : null);
+      render();
+    });
+
+    nodeLayer.appendChild(g);
+  });
+}
+
+// Layout button switching
+document.querySelectorAll('#layoutBtns .btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#layoutBtns .btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyLayout(btn.dataset.layout);
+    render();
+    fitToView();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  selectedNodeId = null;
+  searchTerm = '';
+  document.getElementById('searchInput').value = '';
+  updateInspector(null);
+  applyLayout(currentLayout);
+  render();
+  fitToView();
+});
+
+// Init
+applyLayout('chrono');
+render();
+setTimeout(fitToView, 50);
+</script>
+</body>
+</html>
